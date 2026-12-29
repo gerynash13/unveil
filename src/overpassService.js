@@ -119,6 +119,7 @@ export async function fetchPlacesNear(lat, lng) {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: `data=${encodeURIComponent(buildQuery(lat, lng))}`,
+      signal: AbortSignal.timeout(15_000), // 15s timeout — Overpass can be slow
     });
 
     if (!response.ok) {
@@ -141,7 +142,6 @@ export async function fetchPlacesNear(lat, lng) {
     // We still mark the zone as fetched (with empty array) so we don't
     // hammer the API with retries every time the player moves.
     console.warn(`[Overpass] Fetch failed for zone ${zoneKey}:`, err.message);
-    cache.set(zoneKey, []);
-    return [];
+    throw err;  // rethrow so the caller can handle it
   }
 }

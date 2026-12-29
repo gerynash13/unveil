@@ -102,7 +102,21 @@ function normalizePlace(element) {
 // ─── MAIN EXPORT ─────────────────────────────────────────────────────────────
 // The only function the rest of the app calls.
 // Returns a Promise that resolves to an array of place objects.
+
+const USE_FIXTURES = import.meta.env.VITE_USE_FIXTURES === "true";
+
+function nearby(p, lat, lng) {
+  const dy = (p.lat - lat) * 111_320;
+  const dx = (p.lng - lng) * 111_320 * Math.cos((lat * Math.PI) / 180);
+  return Math.hypot(dx, dy) <= FETCH_RADIUS_METERS;
+}
+
 export async function fetchPlacesNear(lat, lng) {
+  if (USE_FIXTURES) {
+    const { default: all } = await import("./fixtures/kobe-places.json");
+    return all.filter(p => nearby(p, lat, lng));
+  }
+  
   const zone = latLngToZone(lat, lng);
   const zoneKey = `${zone.x},${zone.y}`;
 
